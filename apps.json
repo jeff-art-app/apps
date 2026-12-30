@@ -1,0 +1,17 @@
+{
+  "site": {
+    "title": "Jeff's Apps",
+    "intro": "My live apps and where to get them.",
+    "url": "https://jeff-art-app.github.io/apps/",
+    "email": "jeffappenquiry@gmail.com"
+  },
+  "apps": [
+    {
+      "slug": "earthx-defender",
+      "name": "EarthX Defender",
+      "released": "2026-12-11",
+      "ios": "https://apps.apple.com/app/id6842542866",
+      "android": null
+    }
+  ]
+}
