@@ -1,7 +1,7 @@
 {
   "site": {
     "title": "Jeff's Apps",
-    "intro": "My live apps and where to get them.",
+    "intro": "My apps and where to get them.",
     "url": "https://jeff-art-app.github.io/apps/",
     "email": "jeffappenquiry@gmail.com"
   },
@@ -12,6 +12,20 @@
       "released": "2026-12-11",
       "ios": "https://apps.apple.com/app/id6842542866",
       "android": "soon"
+    },
+    {
+      "slug": "skewers-rush",
+      "name": "Skewers Rush: BBQ Kebab Puzzle",
+      "released": null,
+      "ios": "soon",
+      "android": "tba"
+    },
+    {
+      "slug": "flippy-flippy",
+      "name": "Flippy-Flippy: Toss Flip Land",
+      "released": null,
+      "ios": "soon",
+      "android": "tba"
     }
   ]
 }

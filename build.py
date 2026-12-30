@@ -14,7 +14,7 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SOON = "soon"
+UPCOMING = {"soon": "Soon", "tba": "TBA"}
 STORES = (
     ("ios", "App Store", "https://apps.apple.com/"),
     ("android", "Google Play", "https://play.google.com/store/apps/details?id="),
@@ -22,25 +22,27 @@ STORES = (
 
 
 def live_stores(app):
-    return [(label, app[key]) for key, label, _ in STORES if app.get(key) not in (None, SOON)]
+    return [(label, app[key]) for key, label, _ in STORES if app.get(key) and app[key] not in UPCOMING]
 
 
 def store_html(app, key, label):
     name, value = escape(app["name"]), app.get(key)
     if not value:
         return ""
-    if value == SOON:
-        return f'<span class="soon">{label} <b>Soon</b></span>'
+    if value in UPCOMING:
+        return f'<span class="soon">{label} <b>{UPCOMING[value]}</b></span>'
     return f'<a href="{escape(value)}" aria-label="{name} on {label}">{label}</a>'
 
 
 def validate(app):
     name = app["name"]
-    if not live_stores(app):
-        sys.exit(f"{name}: needs an ios or android link. Only live apps go on this site.")
+    if not any(app.get(key) for key, _, _ in STORES):
+        sys.exit(f"{name}: needs an ios or android value")
     for key, label, prefix in STORES:
-        if app.get(key) not in (None, SOON) and not app[key].startswith(prefix):
-            sys.exit(f'{name}: the {label} value must be "soon" or a link starting with {prefix}')
+        if app.get(key) and app[key] not in UPCOMING and not app[key].startswith(prefix):
+            sys.exit(f'{name}: the {label} value must be "soon", "tba" or a link starting with {prefix}')
+    if live_stores(app) and not app.get("released"):
+        sys.exit(f"{name}: is live, so it needs a released date")
     if not (ROOT / "icons" / f'{app["slug"]}.png').is_file():
         sys.exit(f'{name}: icons/{app["slug"]}.png is missing')
 
@@ -48,8 +50,13 @@ def validate(app):
 def app_html(app):
     name, stores = escape(app["name"]), live_stores(app)
     links = "".join(store_html(app, key, label) for key, label, _ in STORES)
+    icon = f'<img src="icons/{app["slug"]}.png" width="320" height="320" alt="">'
+    if stores:
+        icon = f'<a class="icon" href="{escape(stores[0][1])}" tabindex="-1" aria-hidden="true">{icon}</a>'
+    else:
+        icon = f'<div class="icon">{icon}</div>'
     return f'''<li>
-  <a class="icon" href="{escape(stores[0][1])}" tabindex="-1" aria-hidden="true"><img src="icons/{app["slug"]}.png" width="320" height="320" alt=""></a>
+  {icon}
   <h2>{name}</h2>
   <p class="stores">{links}</p>
 </li>'''
@@ -58,7 +65,8 @@ def app_html(app):
 def build():
     data = json.loads((ROOT / "apps.json").read_text(encoding="utf-8"))
     site = data["site"]
-    apps = sorted(data["apps"], key=lambda a: a["released"], reverse=True)
+    # Live apps first, newest at the front, then upcoming ones in the order they are listed.
+    apps = sorted(data["apps"], key=lambda a: a.get("released") or "", reverse=True)
     for app in apps:
         validate(app)
     values = {
