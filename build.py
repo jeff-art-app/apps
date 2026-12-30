@@ -14,6 +14,7 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+SOON = "soon"
 STORES = (
     ("ios", "App Store", "https://apps.apple.com/"),
     ("android", "Google Play", "https://play.google.com/store/apps/details?id="),
@@ -21,7 +22,16 @@ STORES = (
 
 
 def live_stores(app):
-    return [(label, app[key]) for key, label, _ in STORES if app.get(key)]
+    return [(label, app[key]) for key, label, _ in STORES if app.get(key) not in (None, SOON)]
+
+
+def store_html(app, key, label):
+    name, value = escape(app["name"]), app.get(key)
+    if not value:
+        return ""
+    if value == SOON:
+        return f'<span class="soon">{label} <b>Soon</b></span>'
+    return f'<a href="{escape(value)}" aria-label="{name} on {label}">{label}</a>'
 
 
 def validate(app):
@@ -29,15 +39,15 @@ def validate(app):
     if not live_stores(app):
         sys.exit(f"{name}: needs an ios or android link. Only live apps go on this site.")
     for key, label, prefix in STORES:
-        if app.get(key) and not app[key].startswith(prefix):
-            sys.exit(f"{name}: the {label} link must start with {prefix}")
+        if app.get(key) not in (None, SOON) and not app[key].startswith(prefix):
+            sys.exit(f'{name}: the {label} value must be "soon" or a link starting with {prefix}')
     if not (ROOT / "icons" / f'{app["slug"]}.png').is_file():
         sys.exit(f'{name}: icons/{app["slug"]}.png is missing')
 
 
 def app_html(app):
     name, stores = escape(app["name"]), live_stores(app)
-    links = "".join(f'<a href="{escape(url)}" aria-label="{name} on {label}">{label}</a>' for label, url in stores)
+    links = "".join(store_html(app, key, label) for key, label, _ in STORES)
     return f'''<li>
   <a class="icon" href="{escape(stores[0][1])}" tabindex="-1" aria-hidden="true"><img src="icons/{app["slug"]}.png" width="320" height="320" alt=""></a>
   <h2>{name}</h2>

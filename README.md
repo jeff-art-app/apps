@@ -5,7 +5,7 @@ The page at https://jeff-art-app.github.io/apps/: a board of my live apps, each 
 ## Add or update an app
 
 1. Save its icon as `icons/<slug>.png` (320 x 320).
-2. Add or edit its entry in `apps.json`. Set `ios` and `android` to the store links, or `null` for a store it isn't on yet.
+2. Add or edit its entry in `apps.json`. Set `ios` and `android` to the store links, `"soon"` to show a "Soon" marker, or `null` to leave that store out. At least one must be a link.
 3. Run `python3 build.py --check`. It rebuilds `index.html` and checks that every store link opens.
 4. Commit and push to `main`. GitHub Pages updates the site.
 
