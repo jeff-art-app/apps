@@ -1,6 +1,6 @@
-# Jeff's Apps
+# Our Apps
 
-The page at https://jeff-art-app.github.io/apps/: a board of my apps. Each icon opens the App Store on iPhone and iPad, and Google Play on Android. Computers get the App Store page, or Google Play if the app is only there.
+The page at https://jeff-art-app.github.io/apps/: a board of our apps. Each icon opens the App Store on iPhone and iPad, and Google Play on Android. Computers get the App Store page, or Google Play if the app is only there.
 
 ## Add or update an app
 
