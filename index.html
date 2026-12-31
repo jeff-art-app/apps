@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://jeff-art-app.github.io/apps/icons/skewers-rush.png">
 <link rel="canonical" href="https://jeff-art-app.github.io/apps/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3e76a694">
 </head>
 <body>
 <header>
@@ -23,22 +23,45 @@
 <main>
 <ul class="board">
 <li>
-  <a class="icon" href="https://apps.apple.com/app/id6846118160" tabindex="-1" aria-hidden="true"><img src="icons/skewers-rush.png" width="320" height="320" alt=""></a>
-  <h2>Skewers Rush: BBQ Kebab Puzzle</h2>
-  <p class="stores"><a href="https://apps.apple.com/app/id6846118160" aria-label="Skewers Rush: BBQ Kebab Puzzle on App Store">App Store</a><span class="soon">Google Play <b>TBA</b></span></p>
+  <a class="app" href="https://apps.apple.com/app/id6846118160" data-ios="https://apps.apple.com/app/id6846118160" data-android="TBA">
+    <img src="icons/skewers-rush.png" width="320" height="320" alt="">
+    <h2>Skewers Rush: BBQ Kebab Puzzle</h2>
+  </a>
+  <p class="label"></p>
 </li>
 <li>
-  <a class="icon" href="https://apps.apple.com/app/id6842542866" tabindex="-1" aria-hidden="true"><img src="icons/earthx-defender.png" width="320" height="320" alt=""></a>
-  <h2>EarthX Defender: Space Shooter</h2>
-  <p class="stores"><a href="https://apps.apple.com/app/id6842542866" aria-label="EarthX Defender: Space Shooter on App Store">App Store</a><span class="soon">Google Play <b>Soon</b></span></p>
+  <a class="app" href="https://apps.apple.com/app/id6842542866" data-ios="https://apps.apple.com/app/id6842542866" data-android="Soon">
+    <img src="icons/earthx-defender.png" width="320" height="320" alt="">
+    <h2>EarthX Defender: Space Shooter</h2>
+  </a>
+  <p class="label"></p>
 </li>
 <li>
-  <div class="icon"><img src="icons/flippy-flippy.png" width="320" height="320" alt=""></div>
-  <h2>Flippy-Flippy: Toss Flip Land</h2>
-  <p class="stores"><span class="soon">App Store <b>Soon</b></span><span class="soon">Google Play <b>TBA</b></span></p>
+  <a class="app" data-ios="Soon" data-android="Soon">
+    <img src="icons/flippy-flippy.png" width="320" height="320" alt="">
+    <h2>Flippy-Flippy: Toss Flip Land</h2>
+  </a>
+  <p class="label">Soon</p>
 </li>
 </ul>
 </main>
+
+<script>
+// Phones get their own store: a link if the app is live there, otherwise its Soon or TBA label.
+(() => {
+  const ua = navigator.userAgent;
+  const isIpad = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1; // iPads say they are Macs
+  const store = /Android/i.test(ua) ? "android" : /iPhone|iPad|iPod/.test(ua) || isIpad ? "ios" : null;
+  if (!store) return;
+  for (const app of document.querySelectorAll(".app")) {
+    const value = app.dataset[store];
+    const live = value.startsWith("https://");
+    if (live) app.href = value;
+    else app.removeAttribute("href");
+    app.nextElementSibling.textContent = live ? "" : value;
+  }
+})();
+</script>
 
 <footer><a href="mailto:jeffappenquiry@gmail.com">jeffappenquiry@gmail.com</a></footer>
 </body>

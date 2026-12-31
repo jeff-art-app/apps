@@ -4,6 +4,7 @@
   python3 build.py           build the page
   python3 build.py --check   build it, then check that every store link opens
 """
+import hashlib
 import json
 import re
 import sys
@@ -22,24 +23,13 @@ STORES = (
 
 
 def live_stores(app):
-    return [(label, app[key]) for key, label, _ in STORES if app.get(key) and app[key] not in UPCOMING]
-
-
-def store_html(app, key, label):
-    name, value = escape(app["name"]), app.get(key)
-    if not value:
-        return ""
-    if value in UPCOMING:
-        return f'<span class="soon">{label} <b>{UPCOMING[value]}</b></span>'
-    return f'<a href="{escape(value)}" aria-label="{name} on {label}">{label}</a>'
+    return [(label, app[key]) for key, label, _ in STORES if app[key] not in UPCOMING]
 
 
 def validate(app):
     name = app["name"]
-    if not any(app.get(key) for key, _, _ in STORES):
-        sys.exit(f"{name}: needs an ios or android value")
     for key, label, prefix in STORES:
-        if app.get(key) and app[key] not in UPCOMING and not app[key].startswith(prefix):
+        if app.get(key) not in UPCOMING and not (app.get(key) or "").startswith(prefix):
             sys.exit(f'{name}: the {label} value must be "soon", "tba" or a link starting with {prefix}')
     if live_stores(app) and not app.get("released"):
         sys.exit(f"{name}: is live, so it needs a released date")
@@ -48,17 +38,17 @@ def validate(app):
 
 
 def app_html(app):
+    """The page is built for computers. The script in template.html switches phones to their own store."""
     name, stores = escape(app["name"]), live_stores(app)
-    links = "".join(store_html(app, key, label) for key, label, _ in STORES)
-    icon = f'<img src="icons/{app["slug"]}.png" width="320" height="320" alt="">'
-    if stores:
-        icon = f'<a class="icon" href="{escape(stores[0][1])}" tabindex="-1" aria-hidden="true">{icon}</a>'
-    else:
-        icon = f'<div class="icon">{icon}</div>'
+    href = f' href="{escape(stores[0][1])}"' if stores else ""
+    label = "" if stores else UPCOMING[app["ios"]]
+    data = " ".join(f'data-{key}="{escape(UPCOMING.get(app[key], app[key]))}"' for key, _, _ in STORES)
     return f'''<li>
-  {icon}
-  <h2>{name}</h2>
-  <p class="stores">{links}</p>
+  <a class="app"{href} {data}>
+    <img src="icons/{app["slug"]}.png" width="320" height="320" alt="">
+    <h2>{name}</h2>
+  </a>
+  <p class="label">{label}</p>
 </li>'''
 
 
@@ -75,6 +65,7 @@ def build():
         "URL": escape(site["url"]),
         "EMAIL": escape(site["email"]),
         "IMAGE": f'{escape(site["url"])}icons/{apps[0]["slug"]}.png',
+        "CSS": hashlib.sha256((ROOT / "style.css").read_bytes()).hexdigest()[:8],
         "APPS": "\n".join(app_html(app) for app in apps),
     }
     page = (ROOT / "template.html").read_text(encoding="utf-8")

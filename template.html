@@ -12,7 +12,7 @@
 <meta property="og:image" content="{{IMAGE}}">
 <link rel="canonical" href="{{URL}}">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v={{CSS}}">
 </head>
 <body>
 <header>
@@ -25,6 +25,23 @@
 {{APPS}}
 </ul>
 </main>
+
+<script>
+// Phones get their own store: a link if the app is live there, otherwise its Soon or TBA label.
+(() => {
+  const ua = navigator.userAgent;
+  const isIpad = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1; // iPads say they are Macs
+  const store = /Android/i.test(ua) ? "android" : /iPhone|iPad|iPod/.test(ua) || isIpad ? "ios" : null;
+  if (!store) return;
+  for (const app of document.querySelectorAll(".app")) {
+    const value = app.dataset[store];
+    const live = value.startsWith("https://");
+    if (live) app.href = value;
+    else app.removeAttribute("href");
+    app.nextElementSibling.textContent = live ? "" : value;
+  }
+})();
+</script>
 
 <footer><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></footer>
 </body>

@@ -3,11 +3,9 @@
   --page: #f3f2f7;
   --ink: #17151f;
   --soft: #5a5668;
-  --button: #17151f;
-  --button-ink: #fff;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --page: #0e0d13; --ink: #f4f2fa; --soft: #aaa5ba; --button: #f4f2fa; --button-ink: #17151f; }
+  :root { --page: #0e0d13; --ink: #f4f2fa; --soft: #aaa5ba; }
 }
 
 * { box-sizing: border-box; }
@@ -38,7 +36,7 @@ main { flex: 1; }
   padding: 0;
   list-style: none;
 }
-/* Each app shares its row's icon, name and button lines, so they line up. */
+/* Each app shares its row's icon, name and label lines, so they line up. */
 .board li {
   display: grid;
   grid-row: span 3;
@@ -48,27 +46,14 @@ main { flex: 1; }
   padding-bottom: 48px;
 }
 
-.icon { display: block; border-radius: 22.5%; transition: transform .18s ease; }
-.icon img { display: block; width: 100%; height: auto; border-radius: 22.5%; }
-a.icon:hover { transform: scale(1.03); }
+.app { display: grid; grid-row: span 2; grid-template-rows: subgrid; color: inherit; text-decoration: none; border-radius: 22px; }
+.app img { display: block; width: 100%; height: auto; border-radius: 22.5%; transition: transform .18s ease; }
+.app[href]:hover img { transform: scale(1.03); }
 
 h2 { margin: 18px 0 0; font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.01em; font-weight: 700; text-wrap: balance; }
 
-.stores { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 0; }
-.stores a, .soon {
-  padding: 9px 8px;
-  border: 1px solid var(--button);
-  border-radius: 999px;
-  background: var(--button);
-  color: var(--button-ink);
-  font-size: .95rem;
-  font-weight: 600;
-  text-align: center;
-  text-decoration: none;
-}
-.soon { border: 1px dashed var(--soft); background: none; color: var(--soft); font-weight: 500; }
-.soon b { margin-left: 4px; color: var(--ink); font-weight: 700; }
-.stores a:hover { opacity: .82; }
+.label { justify-self: start; margin: 10px 0 0; padding: 2px 12px; border: 1px solid var(--soft); border-radius: 999px; color: var(--soft); font-size: .9rem; font-weight: 600; }
+.label:empty { display: none; }
 
 footer a { color: var(--soft); text-underline-offset: 3px; }
 
@@ -78,11 +63,10 @@ footer a { color: var(--soft); text-underline-offset: 3px; }
   body { padding: 44px 20px 32px; }
   .board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; margin-top: 36px; }
   .board li { padding-bottom: 36px; }
-  .stores a, .soon { padding: 10px 8px; }
   h2 { font-size: 1.1rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .icon { transition: none; }
-  a.icon:hover { transform: none; }
+  .app img { transition: none; }
+  .app[href]:hover img { transform: none; }
 }
